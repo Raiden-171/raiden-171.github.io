@@ -1,0 +1,33 @@
+name: Corporate Pages
+on:
+  push:
+    branches: [corporate-site]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: corporate-pages
+  cancel-in-progress: false
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          python3 build.py
+          python3 test.py
+          node --check public/site.js
+          node --check public/source.js
+          node --check public/demos/studio.js
+          git diff --exit-code -- public
+      - name: Publish verified branch when deployment is enabled
+        if: github.ref == 'refs/heads/corporate-site' && vars.PAGES_DEPLOY == 'enabled'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          test -n "$CLOUDFLARE_API_TOKEN" && test -n "$CLOUDFLARE_ACCOUNT_ID" || exit 1
+          npx --yes wrangler@4 pages deploy public --project-name raiden-labs-hq --branch main
+          curl --fail --retry 3 https://raiden-labs-hq.pages.dev/quote/ | grep -q 'Request a quote'

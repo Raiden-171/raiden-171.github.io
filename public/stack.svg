@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 460" fill="none">
+<defs>
+<pattern id="grid" width="44" height="24" patternUnits="userSpaceOnUse"><path d="M0 0L44 24M0 24L44 0" stroke="#355274" stroke-width=".6"/></pattern>
+<linearGradient id="slab" x2="1" y2="1"><stop stop-color="#4171a2"/><stop offset="1" stop-color="#183352"/></linearGradient>
+<g id="layer" stroke="#84add4" stroke-linejoin="round"><path fill="#19375d" d="M48 120v14l202 106 202-106v-14"/><path fill="url(#slab)" d="M48 120L250 14l202 106-202 106Z"/><path d="M250 226v14"/></g>
+</defs>
+<path d="M0 10H500V450H0Z" fill="url(#grid)"/>
+<use href="#layer" y="192"/>
+<path d="M107 317l121 64m-89-80 120 63m-90-78 120 63" stroke="#80aacd" stroke-width="7"/>
+<use href="#layer" y="100"/>
+<path d="M104 219l93 50 70-37 60 31 75-40M195 270v89M327 263v90" stroke="#f5c242" stroke-width="3"/>
+<g fill="#f5c242"><circle cx="195" cy="270" r="7"/><circle cx="327" cy="263" r="7"/><circle cx="195" cy="359" r="5"/><circle cx="327" cy="353" r="5"/></g>
+<use href="#layer"/>
+<g transform="matrix(.94 .495 -.94 .495 250 36)">
+<rect width="170" height="170" rx="9" fill="#edf4fb"/>
+<path d="M0 28H170" stroke="#274a73" stroke-width="3"/>
+<g fill="#274a73"><circle cx="13" cy="14" r="4"/><circle cx="26" cy="14" r="4"/><circle cx="39" cy="14" r="4"/><rect x="12" y="40" width="42" height="118" rx="4"/></g>
+<path d="M24 59h18M24 74h12M24 89h16" stroke="white" stroke-width="4"/>
+<path d="M69 100V77h15v23m10 0V60h15v40m10 0V46h15v54" fill="#4075a6"/>
+<path d="M69 100l28-27 14 5 39-38" stroke="#f5b721" stroke-width="6"/>
+<path d="M70 120h80m-80 13h67m-67 13h45" stroke="#93b1ce" stroke-width="6"/></g>
+<path d="M48 120v192m404-192v192m-202-86v192" stroke="#b8cfe6" stroke-dasharray="3 7"/>
+</svg>

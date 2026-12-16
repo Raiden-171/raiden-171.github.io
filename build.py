@@ -1,0 +1,101 @@
+from pathlib import Path
+from html import escape
+import json,os
+root=Path(__file__).parent
+out=root/'public'
+base=os.getenv('SITE_URL','https://raiden-labs-hq.pages.dev').rstrip('/')
+email='raidenlab1@gmail.com'
+routes=['demos']
+def save(path,s):
+ f=out/path
+ f.parent.mkdir(exist_ok=True,parents=True)
+ f.write_text(s,encoding='utf8')
+save('icon.svg','<svg xmlns="http://www.w3.org/2000/svg" viewBox="135 105 450 450"><circle cx="360" cy="330" r="200" fill="#1b2f52" stroke="#f5c242" stroke-width="28"/><path d="M392 150 L272 360 H352 L322 510 L452 290 H368 Z" fill="#f5c242"/></svg>')
+def links(items):
+ return ''.join(f'<a href="/{k}/">{v}</a>' for k,v in items)
+nav=links([('services','Services'),('portfolio','Portfolio'),('pricing','Pricing'),('about','About')])
+foot=links([('products','Products'),('industries','Industries'),('hosting','Managed hosting'),('automation','AI & automation'),('insights','Insights'),('faq','FAQ'),('contact','Contact'),('portal','Customer portal'),('privacy','Privacy'),('terms','Terms'),('refunds','Refunds & cancellation')])
+def page(slug,title,desc,body,tag='Raiden Labs',cta='',kind='WebPage'):
+ home=not slug
+ url=base+'/'+(slug+'/' if slug else '')
+ if slug!='404':routes.append(slug)
+ if not cta and slug not in ['quote','contact','portal','404']:
+  cta='<div class="actions"><a class="btn" href="/quote/">Request a quote ↗</a><a href="/demos/">Try the demos →</a></div>'
+ art='<img src="/stack.svg" width="500" height="460" alt="">' if home else ''
+ name='Web development and business software' if home else title
+ schema={'@context':'https://schema.org','@type':kind,'name':name,'url':url,'description':desc}
+ if kind=='Service':schema['provider']={'@type':'Organization','name':'Raiden Labs','url':base+'/'}
+ if home:schema.update(name='Raiden Labs',email=email,logo=base+'/icon.svg')
+ save((slug+'/index.html' if slug else 'index.html') if slug!='404' else '404.html',f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{escape(name)} | Raiden Labs</title><meta name="description" content="{escape(desc)}"><link rel="canonical" href="{url}">
+<link rel="icon" href="/icon.svg"><link rel="stylesheet" href="/site.css"><script defer src="/source.js"></script><script defer src="/site.js"></script>
+<script type="application/ld+json">{json.dumps(schema)}</script></head>
+<body><a class="skip" href="#main">Skip to content</a><header><nav class="wrap"><a class="brand" href="/"><img width="38" height="38" src="/icon.svg" alt="">RAIDEN LABS</a>{nav}<a class="btn" href="/quote/">Get a quote ↗</a></nav></header>
+<main id="main"><div class="hero {'home' if home else ''}"><div class="wrap"><div><small class="tag">{escape(tag)}</small><h1>{escape(title)}</h1><p>{escape(desc)}</p>{cta}</div>{art}</div></div>
+<section class="wrap">{body}</section></main>
+<footer><div class="wrap"><strong>Raiden Labs</strong> · Makkah, Saudi Arabia · <a href="mailto:{email}">{email}</a><div class="row">{foot}</div></div></footer></body></html>""")
+def cards(items,label='Explore'):
+ s='<div class="grid">'
+ for i,(path,title,desc,*_) in enumerate(items,1):
+  href=path if path.startswith(('https:','/')) else '/'+path+'/'
+  s+=f'<a class="card" href="{href}"><small>{label} / {i:02}</small><h3>{escape(title)}</h3><p>{escape(desc)}</p><b>View details ↗</b></a>'
+ return s+'</div>'
+def article(title,*ps):
+ return '<article><h2>'+escape(title)+'</h2>'+''.join('<p>'+p+'</p>' for p in ps)+'</article>'
+services=[
+('websites','Business website development','Give buyers a clear path from a service page to an enquiry.','We map the pages around the questions buyers ask, build responsive layouts and check forms, keyboard navigation and search metadata. Bring your logo, service list and current URL.','/demos/#shop'),
+('landing','Landing page development','Turn one campaign into a focused page with a single action.','Start with your audience and offer. We write the page structure, connect the contact route and check the handoff on small screens. A one-page build starts at USD 149.','/pricing/'),
+('apps','Custom web applications','Replace a shared spreadsheet with a searchable queue, clear ownership and status history.','Send a blank export and the roles that use it. We prototype one workflow, agree access rules and test duplicate submissions and failed updates before a rollout.','/demos/#crm'),
+('automation','AI and business automation','Test email triage, support drafts and repetitive handoffs with a human reviewer.','A pilot starts with fictional examples, approved answers and an escalation rule. We compare drafts with expected outcomes. Agent actions, WhatsApp Business and email delivery require eligible provider accounts and a separate integration review. Live messaging is outside the pilot. AI setup from USD 299 plus approved provider usage.','/demos/#support'),
+('desktop','Desktop software','Process files locally when a browser upload would slow the team down.','We scope Windows utilities around sample inputs, target machines and export formats. A test build checks missing files, duplicate names and recovery before packaging.','/products/'),
+('extensions','Browser extensions','Put a repeated task beside the page where staff already work.','We map the browser, permitted sites and minimum permissions. Test an unpacked build with sample pages before deciding on store submission. Store review timing is outside our control.','/demos/#extension'),
+('api','API and database development','Move records between tools without retyping every field.','We map identifiers, field types and ownership. A sandbox run checks duplicate events, invalid fields and retry behavior. We quote migration separately after reviewing record volumes.','/demos/#automation'),
+('hosting','Managed hosting and maintenance','Keep your domain while we handle releases, HTTPS, backups and technical updates.','Monthly plans start at USD 15. Content changes are excluded on the first two tiers. Professional includes one small update up to 15 minutes, Advanced up to 30 minutes, with no rollover. Extra work is quoted at USD 35 per hour. Domain registration and paid services are separate.','/pricing/')]
+page('','Websites and software built around your work.','We build business websites, custom tools and automation for small teams. Agree the scope and price first, then review a working preview before launch.','<h2>What would you like to build?</h2>'+cards([services[i] for i in [0,2,3]],'Services')+'<h2>See how it works</h2>'+cards([('/demos/#booking','Book an appointment','Pick a time and see how availability changes.'),('/demos/#dashboard','Explore a dashboard','Compare sample business metrics.'),('pricing','Plan a project','Compare five website and hosting packages.')]),'Software studio  /  Makkah • Remote worldwide',kind='Organization')
+page('services','Software development services','Choose the problem closest to yours. Each project starts with a written scope and a way to test the result.',cards(services,'Service'))
+for slug,title,desc,info,demo in services:
+ page(slug,title,desc,article('How we approach it',info,f'<a href="{demo}">See a related example or plan →</a>')+article('Your first brief','Describe what happens today, who does it and what a successful handoff looks like. Leave out personal data and passwords. We’ll reply with questions, a proposed scope and pricing.','<a href="/services/">Compare services</a> · <a href="/pricing/">See pricing</a>'),'Services',f'<div class="actions"><a class="btn" href="/quote/?service={slug}">Discuss this project ↗</a><a href="{demo}">Explore details →</a></div>','Service')
+plans=[('Landing Page','1 responsive page, enquiry form, basic SEO and analytics',149,15,559,55),('Small Business Website','Up to 5 pages, contact form and basic SEO',299,25,1119,95),('Professional Website','Up to 10 pages with news or blog and a multilingual option',599,49,2249,185),('Advanced Website','Up to 20 pages or a searchable catalogue with agreed integrations',999,99,3749,375),('Custom Web Application','Quoted dashboards, customer portals or integrations',1499,149,5619,559)]
+offers=[]
+for i,(name,scope,u,m,s,r) in enumerate(plans):
+ pre='From ' if i==4 else ''
+ price=f'{pre}USD {u:,} build + {pre.lower()}USD {m} monthly. Saudi Arabia · {pre.lower()}SAR {s:,} build + {pre.lower()}SAR {r} monthly.'
+ offers.append(('plans/'+str(i+1),name,price))
+ page('plans/'+str(i+1),name,scope+'.',article('Build and hosting',price,'Two revision rounds, a private preview, handover notes and 30 days of defect fixes are included. Domain and third-party costs are separate.','Review <a href="/hosting/">hosting limits</a> and <a href="/terms/">service terms</a>. We confirm fit and send a written quote before billing. No charge is taken here.'),'Website packages',f'<div class="actions"><a class="btn" href="/quote/?service=plan{i+1}">Request this package ↗</a><a href="/pricing/">Compare plans</a></div>','Service')
+page('pricing','Website and hosting prices','Development is a one-time fee. Managed hosting and maintenance are billed monthly in advance. Saudi customers pay in SAR. Other markets pay in USD.',cards(offers,'Package')+article('Before you commit','The usual split is 50% to start and 50% before launch. We confirm deliverables and costs in writing. <a href="/hosting/">Check monthly inclusions</a> or review <a href="/refunds/">cancellations</a>.'))
+page('about','About Raiden Labs','We’re a software studio based in Makkah, Saudi Arabia. We work remotely with businesses that need a clearer website or a simpler way to handle daily tasks.',article('From brief to handover','We start with one task your customer or team needs to finish. We agree what to build and how to test it, share a private preview, then document the handover. Your domain stays in your account.','Explore our <a href="/products/">software</a> and <a href="/portfolio/">sample projects</a>.'))
+page('products','Software and tools','Try our browser tools, inspect a developer extension or explore our game assets.',cards([('https://raiden-171.github.io/tooldeck/','ToolDeck','Browser utilities for everyday tasks.'),('https://raiden-171.github.io/promptshelf/','PromptShelf','Organize reusable prompts.'),('https://marketplace.visualstudio.com/items?itemName=raiden-171.localeguard','LocaleGuard','Check translation files in VS Code.'),('https://marketplace.visualstudio.com/items?itemName=raiden-171.langbridge','Langbridge','Local conversion for supported code patterns. Review and test generated code.'),('https://raiden-171.itch.io/roadline-starter','Roadline Starter','Explore the free 3D asset starter pack.')],'Product'))
+page('portfolio','Try our work','These interactive examples use fictional data. They show what you can test in a prototype before committing to a build.',cards([('/demos/#'+k,t,d) for k,t,d in [('shop','Online shop','Explore a sample storefront.'),('booking','Appointment booking','Choose an open slot.'),('support','Support assistant','Test scripted answers and escalation.'),('automation','Operations automation','Route a sample request.'),('dashboard','Business dashboard','Inspect sample figures.'),('crm','Sales CRM','Move a lead through the pipeline.'),('plans','Subscription app','Compare sample tiers.'),('desktop','Desktop simulation','Preview a local utility in the browser.'),('extension','Extension simulation','Try a browser workflow.')]],'Demo')+article('Published work','This studio site is our own corporate website. See our <a href="/products/">published tools and extensions</a> or the separate <a href="https://raiden-171.github.io/healthcare-analytics-demos/">healthcare analytics demonstrations</a>.'))
+
+sectors=[('professional','Professional services','Turn a vague enquiry into a useful first meeting.','Ask for a service category, preferred window and business goal. Route the request to a named role, then confirm availability before promising a slot.','booking'),('retail','Retail and ecommerce','Make it easier to find products and check totals.','Start with a small catalogue and map variations, stock ownership and returns. Test a sold-out item and a price change before connecting any payment account.','shop'),('health','Healthcare administration','Explore public information pages and operational reporting with synthetic data.','We can prototype a service directory or an aggregate capacity view. Keep patient information out of the brief. Clinical workflows and live health records require separate compliance review.','dashboard'),('startups','Startups and small teams','Find out which leads need attention before adding another tool.','Define an owner and next action for each enquiry. Model the stages with sample records and test a stalled deal before importing data.','crm')]
+page('industries','Industries we serve','Explore a practical starting point for your sector.',cards([('industries/'+k,n,d) for k,n,d,*_ in sectors],'Industry'))
+for k,n,d,p,j in sectors:page('industries/'+k,n+' software',d,article('A first project',p,f'<a href="/demos/#{j}">Try the example</a> · <a href="/services/">Explore services</a>'),'Industries')
+posts=[('booking','When should you automate booking?','Check what causes the delay before buying calendar software.','Review the last ten booking requests without copying personal details. Count the exchanges needed to agree on a time. Separate scheduling conflicts from missing information.','If people keep asking about price or location, put those details beside the booking button. If two staff members often promise the same time, use one shared source of availability.','Try booking the last free slot from two devices at once. Only one confirmation should succeed. Measure exchanges per booking again after two weeks.','booking'),('triage','How to test a support assistant','Build a small test set before giving software access to an inbox.','Write ten fictional requests. Include two that sound alike but need different answers, a complaint, a refund request and a question your policy never answers.','For each, write down the approved source and whether a person must review it. Count incorrect confident replies separately from unanswered questions. A refund promise without authorization should block release.','Run the same cases after every policy change. Keep drafts under review until the team agrees which replies can safely go out.','support')]
+page('insights','Technology insights','Field guides for deciding what to automate and how to test it.',cards([('insights/'+k,n,d) for k,n,d,*_ in posts],'Guide'))
+for k,n,d,a,b,c,j in posts:page('insights/'+k,n,d,article('A practical check',a,b,c,f'<a href="/demos/#{j}">Explore the demo</a>'),'Technology insights')
+page('faq','Frequently asked questions','Scope, pricing, ownership and support for website projects.',''.join(f'<details><summary>{q}</summary><p>{a}</p></details>' for q,a in [('When can we start?','We confirm availability and a delivery schedule in the written proposal.'),('Who owns the domain?','You do. Keep your registrar account and grant only necessary DNS access.'),('What is included?','Two revision rounds, a private preview, handover documentation and 30 days of defect fixes. See <a href="/pricing/">packages</a>.'),('How do I cancel?','Email us from the original project thread. See <a href="/refunds/">refunds and cancellation</a>.'),('How do I request support?','Use the <a href="/portal/">customer portal</a> and include your project reference.')]))
+contact=f'<a href="mailto:{email}">{email}</a>'
+page('contact','Contact Raiden Labs','Makkah 21955, Saudi Arabia · Remote projects worldwide.',article('Start a conversation',contact,'Tell us what you want to change and your preferred launch date. Please omit credentials, payment details and sensitive records.','<a href="/quote/">Prepare a brief</a> · <a href="/portal/">Existing customer support</a>'))
+options=''.join(f'<option value="{k}">{t}</option>' for k,t,*_ in services+[(f'plan{i}',t) for i,(k,t,_) in enumerate(offers,1)])
+page('quote','Request a quote','Prepare a project brief here, then review and send it from your email app.',f"""<form id="brief" method="post"><label>Service or package<select id="choice">{options}<option value="other">Other project</option></select></label>
+<label>Billing market<select id="market"><option>International · USD</option><option>Saudi Arabia · SAR</option></select></label>
+<label>What should someone be able to do?<textarea required minlength="10" maxlength="480" rows="4" id="goal" placeholder="For example, book a consultation from a phone."></textarea></label>
+<label>Target date or timing (optional)<input id="when" maxlength="60"></label>
+<p>Leave out confidential data. Your brief stays in this tab until you copy it or open your mail app. See <a href="/privacy/">privacy</a>.</p>
+<div class="actions"><button hidden id="prepare">Review email draft →</button></div>
+<div hidden id="review"><label>Copy this draft if your mail app doesn’t open<textarea id="draft" rows="8" readonly></textarea></label><a class="btn" id="send">Open email app ↗</a><p>Send the message in your mail app to complete the request.</p></div>
+<p>Or email {contact} directly.</p></form>""")
+page('portal','Customer portal','Project support is available by email. Online accounts, billing history and self-service payments are currently unavailable.',article('Request a project update','Reply to your existing project thread for onboarding, progress, a copy of an invoice, payment history or cancellation. We verify your request against the project contact before sharing records.','For technical support, include your project reference, the affected page and what you expected. Never send passwords or card data.',f'<a class="btn" href="mailto:{email}?subject=Project%20support">Email support ↗</a>'))
+page('privacy','Privacy policy','This site is operated by Raiden Labs in Makkah, Saudi Arabia.',article('Browsing and enquiries','Cloudflare processes connection information such as IP address, browser and requested page to deliver and protect the site. We use no advertising cookies. Interactive samples run in your browser. External products have their own privacy policies.','If you send an email, we use your address, message and project information to respond, prepare a quote or support your project. Our mailbox uses Google. These providers may process information in other countries. We do not sell your data or add enquirers to mailing lists.','We keep correspondence as needed for the request, the agreement and applicable recordkeeping obligations. To request access, correction or deletion, contact '+contact+'. Do not send sensitive records.'))
+terms=(root.parent.parent/'Templates/Hosting and Maintenance Terms.md')
+if terms.exists():
+ import re
+ lines=[re.sub(r'\*\*(.+?)\*\*',r'<strong>\1</strong>',escape(x)) for x in terms.read_text(encoding='utf8').splitlines() if x and not x.startswith('#')]
+ assert len(lines)==14
+ (root/'terms-content.txt').write_text('\n'.join(lines),encoding='utf8')
+page('terms','Terms of service','Website development, hosting and maintenance for business customers.',article('Website agreements',*(root/'terms-content.txt').read_text(encoding='utf8').splitlines()))
+page('refunds','Refunds and cancellation','These conditions apply to direct website and hosting agreements.',article('Ending a service','Cancel hosting at any time, effective at the end of the paid month. If you cancel before development begins, the deposit is refunded in full. After work starts, completed work is charged pro rata. Mandatory rights always apply.','Reply in your original project thread or email '+contact+' with your project reference. Marketplace purchases follow the marketplace process. <a href="/terms/">Full terms</a>.'))
+page('404','Page unavailable','This address may have changed.',article('Find your way back','<a href="/">Return home</a>'))
+save('robots.txt','User-agent: *\nAllow: /\nSitemap: '+base+'/sitemap.xml\n')
+save('sitemap.xml','<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+''.join('<url><loc>'+base+'/'+(r+'/' if r else '')+'</loc></url>' for r in routes)+'</urlset>')
+print(len(routes),'sitemap entries')

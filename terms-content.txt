@@ -1,0 +1,14 @@
+Provider: Raiden Labs, Makkah 21955, Saudi Arabia, raidenlab1@gmail.com (&quot;we&quot;). Customer: the business named in the accepted quotation (&quot;you&quot;).
+1. <strong>Scope.</strong> We build what the accepted quotation lists. Changes outside it are quoted separately.
+2. <strong>Payment.</strong> Development: 50% deposit, 50% before production launch. Hosting: monthly in advance. Invoices are due within 7 days.
+3. <strong>Hosting.</strong> We host your site on third-party infrastructure (currently Cloudflare and GitHub) and manage deployment, SSL and maintenance. We do not guarantee uptime beyond what that infrastructure provides. We aim to meet the response targets of your plan on business days (KSA time), but they are targets, not guarantees.
+4. <strong>Your domain.</strong> You keep ownership of your domain and registrar account. You make, or authorize us to make, the DNS changes needed.
+5. <strong>Content and conduct.</strong> You confirm you have the rights to the content you provide, and that the site will not be used for unlawful content. We may refuse content that is unlawful or conflicts with Islamic teachings.
+6. <strong>Ownership.</strong> After full payment you own your content and the site code made for you. We keep the right to reuse our general components, tools and know-how.
+7. <strong>Data protection.</strong> Where the site collects personal data (for example contact forms), you are the controller and we act as your processor: we process it only to host and maintain the site, keep it confidential, use only the sub-processors named above, help you with data-subject requests, notify you of a breach without undue delay, and delete or return the data when the service ends.
+8. <strong>Cancellation.</strong> You can cancel hosting at any time, effective at the end of the paid month. A development deposit is refunded in full if you cancel before work begins. After that, work done is charged pro rata. Mandatory consumer and statutory rights always prevail.
+9. <strong>Non-payment.</strong> We send reminders on day 1, 7 and 14 after the due date. If an invoice is still unpaid after 30 days we may suspend the site after written notice. We never delete your data or code because of non-payment without first offering an export.
+10. <strong>Leaving us.</strong> On request, and when invoices are settled, we hand over a full export (code repository, built files, content) within 7 days and help point your domain elsewhere.
+11. <strong>Liability.</strong> Our total liability is limited to the fees you paid us in the 3 months before the claim, except where the law does not allow such a limit.
+12. <strong>Changes.</strong> We give 30 days&#x27; notice of price or terms changes for hosting. You may cancel before they apply.
+13. <strong>Law.</strong> These terms are governed by the laws of the Kingdom of Saudi Arabia, without affecting mandatory protections where you are based.
