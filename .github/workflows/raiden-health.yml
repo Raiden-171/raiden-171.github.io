@@ -1,0 +1,30 @@
+name: Raiden public site health
+on:
+  schedule:
+    - cron: '23 */6 * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/raiden-health.yml']
+permissions: {}
+jobs:
+  public-https:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - name: Verify public content and headers
+        run: |
+          python3 - <<'PY'
+          from urllib.request import Request, urlopen
+          from time import monotonic
+          base = "https://raiden-labs-hq.pages.dev/"
+          for path, marker in [("", "Raiden Labs"), ("quote/", "Review email draft"), ("demos/", "Try the software"), ("pricing/", "SAR 5,619"), ("sitemap.xml", base+"services/")]:
+              start = monotonic()
+              req = Request(base+path, headers={"User-Agent": "RaidenLabs-ReleaseCheck/1.0 (+https://raiden-labs-hq.pages.dev/contact/)"})
+              with urlopen(req, timeout=15) as r:
+                  assert r.status == 200 and r.url == base+path
+                  assert marker in r.read().decode()
+                  assert r.headers.get("X-Content-Type-Options") == "nosniff"
+                  assert "frame-ancestors 'none'" in r.headers.get("Content-Security-Policy","")
+                  print(r.url, r.status, round(monotonic()-start, 2), "seconds")
+          PY
