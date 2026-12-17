@@ -31,3 +31,5 @@ jobs:
           test -n "$CLOUDFLARE_API_TOKEN" && test -n "$CLOUDFLARE_ACCOUNT_ID" || exit 1
           npx --yes wrangler@4 pages deploy public --project-name raiden-labs-hq --branch main
           curl --fail --retry 3 https://raiden-labs-hq.pages.dev/quote/ | grep -q 'Request a quote'
+      - name: Verify production pages and security headers
+        run: python3 live.py
